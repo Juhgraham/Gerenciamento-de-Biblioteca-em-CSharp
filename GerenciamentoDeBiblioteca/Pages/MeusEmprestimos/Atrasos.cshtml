@@ -1,0 +1,79 @@
+@page
+@model GerenciamentoDeBiblioteca.Pages.MeusEmprestimos.AtrasosModel
+@{
+    ViewData["Title"] = "Meus Atrasos e Multas";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+        <h2 class="mb-0">Meus Atrasos e Multas</h2>
+        <small class="text-muted">Taxa diária da biblioteca: @Model.ValorMultaDiaria.ToString("C") por dia de atraso</small>
+    </div>
+    <div class="d-flex align-items-center gap-3">
+        <div class="bg-white border rounded px-3 py-2 shadow-sm">
+            <span class="text-muted small me-2">Total pendente:</span>
+            <strong class="text-danger">@Model.TotalPendente.ToString("C")</strong>
+        </div>
+        <a asp-page="Index" class="btn btn-outline-primary">Meus Empréstimos</a>
+    </div>
+</div>
+
+@if (Model.MeusAtrasos.Count == 0)
+{
+    <div class="alert alert-success">
+        Não existem empréstimos atrasados ou multas associados ao seu cadastro.
+    </div>
+}
+else
+{
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Livro</th>
+                        <th>Data prevista</th>
+                        <th>Devolução</th>
+                        <th>Situação</th>
+                        <th class="text-center">Dias de atraso</th>
+                        <th>Valor da multa</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.MeusAtrasos)
+                    {
+                        <tr>
+                            <td class="fw-semibold">
+                                <a asp-page="/Livros/Details" asp-route-id="@item.LivroId" class="text-decoration-none">
+                                    @item.LivroTitulo
+                                </a>
+                            </td>
+                            <td>@item.DataPrevistaDevolucao.ToString("dd/MM/yyyy")</td>
+                            <td>@(item.DataDevolucao?.ToString("dd/MM/yyyy") ?? "Em aberto")</td>
+                            <td>
+                                <span class="badge @(item.Status == StatusEmprestimo.Atrasado ? "bg-danger" : "bg-success")">
+                                    @item.Status.GetDisplayName()
+                                </span>
+                            </td>
+                            <td class="text-center fw-semibold text-danger">@item.DiasAtraso dia(s)</td>
+                            <td>
+                                <span class="fw-semibold">@item.ValorMulta.ToString("C")</span>
+                                @if (item.StatusMulta.HasValue)
+                                {
+                                    <span class="badge @(item.StatusMulta == StatusMulta.Paga ? "bg-success" : "bg-warning text-dark") ms-1">
+                                        @item.StatusMulta.Value.GetDisplayName()
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning text-dark ms-1">Em aberto</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+

@@ -1,0 +1,53 @@
+@page
+@model GerenciamentoDeBiblioteca.Pages.Categorias.IndexModel
+@{
+    ViewData["Title"] = "Categorias";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2 class="mb-0">Categorias</h2>
+        <small class="text-muted">Gerenciamento de categorias para organização do acervo</small>
+    </div>
+    <a asp-page="Create" class="btn btn-primary">+ Nova Categoria</a>
+</div>
+
+@if (Model.Categorias.Count == 0)
+{
+    <div class="alert alert-info">Nenhuma categoria cadastrada até o momento.</div>
+}
+else
+{
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Nome</th>
+                        <th>Descrição</th>
+                        <th class="text-center">Livros associados</th>
+                        <th class="text-end">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var categoria in Model.Categorias)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@categoria.Nome</td>
+                            <td>@(string.IsNullOrWhiteSpace(categoria.Descricao) ? "—" : categoria.Descricao)</td>
+                            <td class="text-center">
+                                <span class="badge bg-secondary">@categoria.Livros.Count(l => l.Ativo)</span>
+                            </td>
+                            <td class="text-end">
+                                <a asp-page="Details" asp-route-id="@categoria.CategoriaId" class="btn btn-sm btn-outline-primary">Detalhes</a>
+                                <a asp-page="Edit" asp-route-id="@categoria.CategoriaId" class="btn btn-sm btn-outline-secondary">Editar</a>
+                                <a asp-page="Delete" asp-route-id="@categoria.CategoriaId" class="btn btn-sm btn-outline-danger">Excluir</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+

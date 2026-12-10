@@ -1,0 +1,98 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Sistema de Biblioteca</title>
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/GerenciamentoDeBiblioteca.styles.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-light navbar-pastel border-bottom box-shadow mb-3">
+            <div class="container">
+                <a class="navbar-brand fw-semibold" asp-area="" asp-page="/Index">Sistema de Biblioteca</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                        aria-expanded="false" aria-label="Alternar navegação">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse collapse d-lg-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-page="/Index">Início</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-page="/Livros/Index">Livros</a>
+                            </li>
+
+                            @if (User.IsInRole(Perfis.Bibliotecario))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-page="/Autores/Index">Autores</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-page="/Categorias/Index">Categorias</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-page="/Usuarios/Index">Usuários</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-page="/Emprestimos/Index">Empréstimos</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-page="/Emprestimos/Atrasados">Atrasos e Multas</a>
+                                </li>
+                            }
+                            else if (User.IsInRole(Perfis.Usuario))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-page="/MeusEmprestimos/Index">Meus Empréstimos</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-page="/MeusEmprestimos/Atrasos">Meus Atrasos e Multas</a>
+                                </li>
+                            }
+                        }
+                    </ul>
+                    <partial name="_LoginPartial" />
+                </div>
+            </div>
+        </nav>
+    </header>
+    <div class="container">
+        @if (TempData["MensagemSucesso"] is string mensagemSucesso && !string.IsNullOrWhiteSpace(mensagemSucesso))
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                @mensagemSucesso
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+            </div>
+        }
+        @if (TempData["MensagemErro"] is string mensagemErro && !string.IsNullOrWhiteSpace(mensagemErro))
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                @mensagemErro
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+            </div>
+        }
+        <main role="main" class="pb-4">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="border-top footer text-muted">
+        <div class="container">
+            &copy; 2026 - Sistema de Gerenciamento de Biblioteca
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

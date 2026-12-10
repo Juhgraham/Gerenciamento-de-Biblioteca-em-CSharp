@@ -1,0 +1,142 @@
+@page "{id:int}"
+@model GerenciamentoDeBiblioteca.Pages.Livros.EditModel
+@{
+    ViewData["Title"] = "Editar Livro";
+    var temCapa = !string.IsNullOrWhiteSpace(Model.LivroInput.CapaUrl);
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2 class="mb-0">Editar Livro</h2>
+        <small class="text-muted">Atualize as informações bibliográficas e o estoque de exemplares</small>
+    </div>
+    <a asp-page="Details" asp-route-id="@Model.LivroId" class="btn btn-outline-secondary">Voltar</a>
+</div>
+
+<form method="post">
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+
+            @if (Model.EmprestimosAtivos > 0)
+            {
+                <div class="alert alert-info py-2">
+                    Existem <strong>@Model.EmprestimosAtivos exemplar(es)</strong> emprestado(s) no momento. A quantidade total não pode ser inferior a esse valor.
+                </div>
+            }
+
+            <div class="row g-4">
+                <div class="col-md-4 col-lg-3 d-flex flex-column align-items-center">
+                    @if (temCapa)
+                    {
+                        <img src="@Model.LivroInput.CapaUrl"
+                             alt="Prévia da capa"
+                             class="capa-livro-detalhe shadow-sm mb-2"
+                             onerror="this.classList.add('d-none');this.nextElementSibling.classList.remove('d-none');"
+                             onload="if(this.naturalWidth<=1){this.classList.add('d-none');this.nextElementSibling.classList.remove('d-none');}" />
+                        <div class="capa-placeholder capa-placeholder-detalhe mb-2 d-none">
+                            <span class="fs-1 mb-2">📘</span>
+                            <span>Sem capa</span>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="capa-placeholder capa-placeholder-detalhe mb-2">
+                            <span class="fs-1 mb-2">📘</span>
+                            <span>Sem capa</span>
+                        </div>
+                    }
+                </div>
+
+                <div class="col-md-8 col-lg-9">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label asp-for="LivroInput.Titulo" class="form-label"></label>
+                            <input asp-for="LivroInput.Titulo" class="form-control" />
+                            <span asp-validation-for="LivroInput.Titulo" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-5">
+                            <label asp-for="LivroInput.Isbn" class="form-label"></label>
+                            <input asp-for="LivroInput.Isbn" class="form-control" />
+                            <span asp-validation-for="LivroInput.Isbn" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label asp-for="LivroInput.AnoPublicacao" class="form-label"></label>
+                            <input asp-for="LivroInput.AnoPublicacao" class="form-control" type="number" />
+                            <span asp-validation-for="LivroInput.AnoPublicacao" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label asp-for="LivroInput.QuantidadeTotal" class="form-label"></label>
+                            <input asp-for="LivroInput.QuantidadeTotal" class="form-control" type="number" min="@Model.EmprestimosAtivos" />
+                            <span asp-validation-for="LivroInput.QuantidadeTotal" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="LivroInput.CategoriaId" class="form-label"></label>
+                            <select asp-for="LivroInput.CategoriaId" asp-items="Model.Categorias" class="form-select">
+                                <option value="">Selecione uma categoria...</option>
+                            </select>
+                            <span asp-validation-for="LivroInput.CategoriaId" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="LivroInput.CapaUrl" class="form-label"></label>
+                            <input asp-for="LivroInput.CapaUrl" class="form-control" />
+                            <span asp-validation-for="LivroInput.CapaUrl" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">Autores cadastrados</label>
+                            <div class="border rounded p-2 bg-light" style="max-height: 150px; overflow-y: auto;">
+                                <div class="row row-cols-1 row-cols-sm-2 g-1">
+                                    @foreach (var autor in Model.AutoresDisponiveis)
+                                    {
+                                        var selecionado = Model.LivroInput.AutorIds.Contains(autor.AutorId);
+                                        <div class="col">
+                                            <div class="form-check">
+                                                <input class="form-check-input"
+                                                       type="checkbox"
+                                                       name="LivroInput.AutorIds"
+                                                       value="@autor.AutorId"
+                                                       id="autor_@autor.AutorId"
+                                                       @(selecionado ? "checked" : "") />
+                                                <label class="form-check-label" for="autor_@autor.AutorId">
+                                                    @autor.Nome
+                                                </label>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <label asp-for="LivroInput.NovosAutores" class="form-label"></label>
+                            <input asp-for="LivroInput.NovosAutores" class="form-control" placeholder="Opcional: informe novos autores separados por vírgula" />
+                            <span asp-validation-for="LivroInput.NovosAutores" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-12">
+                            <label asp-for="LivroInput.Sinopse" class="form-label"></label>
+                            <textarea asp-for="LivroInput.Sinopse" class="form-control" rows="4"></textarea>
+                            <span asp-validation-for="LivroInput.Sinopse" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 mt-4">
+                        <a asp-page="Details" asp-route-id="@Model.LivroId" class="btn btn-outline-secondary">Cancelar</a>
+                        <button type="submit" class="btn btn-primary">Salvar Alterações</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+

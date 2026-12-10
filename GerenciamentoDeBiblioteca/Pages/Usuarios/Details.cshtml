@@ -1,0 +1,131 @@
+@page "{id}"
+@model GerenciamentoDeBiblioteca.Pages.Usuarios.DetailsModel
+@{
+    ViewData["Title"] = $"Usuário - {Model.Usuario.NomeCompleto}";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+        <div class="d-flex align-items-center gap-2">
+            <h2 class="mb-0">@Model.Usuario.NomeCompleto</h2>
+            @if (Model.Usuario.Ativo)
+            {
+                <span class="badge bg-success">Ativo</span>
+            }
+            else
+            {
+                <span class="badge bg-secondary">Inativo</span>
+            }
+        </div>
+        <small class="text-muted">Cadastrado em @Model.Usuario.DataCadastro.ToString("dd/MM/yyyy")</small>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-page="Edit" asp-route-id="@Model.Usuario.Id" class="btn btn-outline-secondary">Editar</a>
+        @if (Model.Usuario.Ativo)
+        {
+            <a asp-page="Desativar" asp-route-id="@Model.Usuario.Id" class="btn btn-outline-danger">Desativar</a>
+        }
+        else
+        {
+            <form method="post" asp-page-handler="Reativar" asp-route-id="@Model.Usuario.Id">
+                <button type="submit" class="btn btn-success">Reativar</button>
+            </form>
+        }
+        <a asp-page="Index" class="btn btn-outline-primary">Voltar</a>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white fw-semibold">Dados Cadastrais</div>
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <div class="small text-muted">CPF</div>
+                <div class="fw-semibold">@Model.Usuario.Cpf.FormatarCpf()</div>
+            </div>
+            <div class="col-md-4">
+                <div class="small text-muted">E-mail</div>
+                <div class="fw-semibold">@(string.IsNullOrWhiteSpace(Model.Usuario.Email) ? "—" : Model.Usuario.Email)</div>
+            </div>
+            <div class="col-md-4">
+                <div class="small text-muted">Telefone</div>
+                <div class="fw-semibold">@(string.IsNullOrWhiteSpace(Model.Usuario.PhoneNumber) ? "—" : Model.Usuario.PhoneNumber)</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white fw-semibold">
+        Histórico de Empréstimos (@Model.HistoricoEmprestimos.Count)
+    </div>
+    @if (Model.HistoricoEmprestimos.Count == 0)
+    {
+        <div class="card-body">
+            <p class="text-muted mb-0">Este usuário ainda não realizou empréstimos.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Livro</th>
+                        <th>Empréstimo</th>
+                        <th>Prevista</th>
+                        <th>Devolução</th>
+                        <th>Situação</th>
+                        <th class="text-center">Atraso</th>
+                        <th>Multa</th>
+                        <th class="text-end">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.HistoricoEmprestimos)
+                    {
+                        var badgeClass = item.Status switch
+                        {
+                            StatusEmprestimo.Ativo => "bg-primary",
+                            StatusEmprestimo.Atrasado => "bg-danger",
+                            _ => "bg-success"
+                        };
+
+                        <tr>
+                            <td class="fw-semibold">@item.LivroTitulo</td>
+                            <td>@item.DataEmprestimo.ToString("dd/MM/yyyy")</td>
+                            <td>@item.DataPrevistaDevolucao.ToString("dd/MM/yyyy")</td>
+                            <td>@(item.DataDevolucao?.ToString("dd/MM/yyyy") ?? "—")</td>
+                            <td>
+                                <span class="badge @badgeClass">@item.Status.GetDisplayName()</span>
+                            </td>
+                            <td class="text-center">
+                                @(item.DiasAtraso > 0 ? $"{item.DiasAtraso} dia(s)" : "—")
+                            </td>
+                            <td>
+                                @if (item.ValorMulta > 0)
+                                {
+                                    <span>@item.ValorMulta.ToString("C")</span>
+                                    @if (item.StatusMulta.HasValue)
+                                    {
+                                        <span class="badge @(item.StatusMulta == StatusMulta.Paga ? "bg-success" : "bg-warning text-dark") ms-1">
+                                            @item.StatusMulta.Value.GetDisplayName()
+                                        </span>
+                                    }
+                                }
+                                else
+                                {
+                                    <span>—</span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <a asp-page="/Emprestimos/Details" asp-route-id="@item.EmprestimoId" class="btn btn-sm btn-outline-primary">Detalhes</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+

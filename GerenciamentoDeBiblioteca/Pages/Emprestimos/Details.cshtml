@@ -1,0 +1,97 @@
+@page "{id:int}"
+@model GerenciamentoDeBiblioteca.Pages.Emprestimos.DetailsModel
+@{
+    ViewData["Title"] = $"Empréstimo #{Model.Emprestimo.EmprestimoId}";
+    var badgeClass = Model.Emprestimo.Status switch
+    {
+        StatusEmprestimo.Ativo => "bg-primary",
+        StatusEmprestimo.Atrasado => "bg-danger",
+        _ => "bg-success"
+    };
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div class="d-flex align-items-center gap-2">
+        <h2 class="mb-0">Empréstimo #@Model.Emprestimo.EmprestimoId</h2>
+        <span class="badge @badgeClass fs-6">@Model.Emprestimo.Status.GetDisplayName()</span>
+    </div>
+    <div class="d-flex gap-2">
+        @if (!Model.Emprestimo.DataDevolucao.HasValue)
+        {
+            <a asp-page="Devolver" asp-route-id="@Model.Emprestimo.EmprestimoId" class="btn btn-success">Registrar Devolução</a>
+        }
+        <a asp-page="Index" class="btn btn-outline-primary">Voltar</a>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="small text-muted">Livro</div>
+                <div class="fw-semibold">
+                    <a asp-page="/Livros/Details" asp-route-id="@Model.Emprestimo.LivroId" class="text-decoration-none">
+                        @Model.Emprestimo.LivroTitulo
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="small text-muted">Usuário</div>
+                <div class="fw-semibold">
+                    <a asp-page="/Usuarios/Details" asp-route-id="@Model.Emprestimo.UsuarioId" class="text-decoration-none">
+                        @Model.Emprestimo.UsuarioNome
+                    </a>
+                    <span class="text-muted fw-normal">(@Model.Emprestimo.UsuarioCpf.FormatarCpf())</span>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="small text-muted">Data do empréstimo</div>
+                <div class="fw-semibold">@Model.Emprestimo.DataEmprestimo.ToString("dd/MM/yyyy")</div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="small text-muted">Data prevista para devolução</div>
+                <div class="fw-semibold">@Model.Emprestimo.DataPrevistaDevolucao.ToString("dd/MM/yyyy")</div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="small text-muted">Data da devolução</div>
+                <div class="fw-semibold">@(Model.Emprestimo.DataDevolucao?.ToString("dd/MM/yyyy") ?? "Ainda em aberto")</div>
+            </div>
+        </div>
+
+        @if (Model.Emprestimo.DiasAtraso > 0 || Model.Emprestimo.MultaId.HasValue)
+        {
+            <hr class="my-4" />
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div>
+                    <h5 class="mb-1">Atraso e Multa</h5>
+                    <p class="mb-0 text-muted">
+                        Dias de atraso: <strong>@Model.Emprestimo.DiasAtraso dia(s)</strong> |
+                        Valor da multa: <strong>@Model.Emprestimo.ValorMulta.ToString("C")</strong>
+                        @if (Model.Emprestimo.StatusMulta.HasValue)
+                        {
+                            <span class="badge @(Model.Emprestimo.StatusMulta == StatusMulta.Paga ? "bg-success" : "bg-warning text-dark") ms-2">
+                                @Model.Emprestimo.StatusMulta.Value.GetDisplayName()
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-warning text-dark ms-2">Calculada até hoje</span>
+                        }
+                    </p>
+                </div>
+
+                @if (Model.Emprestimo.MultaId.HasValue && Model.Emprestimo.StatusMulta == StatusMulta.Pendente)
+                {
+                    <form method="post" asp-page-handler="PagarMulta" asp-route-id="@Model.Emprestimo.EmprestimoId" asp-route-multaId="@Model.Emprestimo.MultaId">
+                        <button type="submit" class="btn btn-warning">Marcar Multa como Paga</button>
+                    </form>
+                }
+            </div>
+        }
+    </div>
+</div>
+

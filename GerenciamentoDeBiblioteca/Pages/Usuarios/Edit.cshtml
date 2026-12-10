@@ -1,0 +1,54 @@
+@page "{id}"
+@model GerenciamentoDeBiblioteca.Pages.Usuarios.EditModel
+@{
+    ViewData["Title"] = "Editar Usuário";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white">
+                <h4 class="mb-0">Editar Usuário da Biblioteca</h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="UsuarioInput.NomeCompleto" class="form-label"></label>
+                        <input asp-for="UsuarioInput.NomeCompleto" class="form-control" />
+                        <span asp-validation-for="UsuarioInput.NomeCompleto" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="UsuarioInput.Cpf" class="form-label"></label>
+                        <input asp-for="UsuarioInput.Cpf" class="form-control" />
+                        <span asp-validation-for="UsuarioInput.Cpf" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="UsuarioInput.Email" class="form-label"></label>
+                        <input asp-for="UsuarioInput.Email" class="form-control" />
+                        <span asp-validation-for="UsuarioInput.Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="UsuarioInput.Telefone" class="form-label"></label>
+                        <input asp-for="UsuarioInput.Telefone" class="form-control" placeholder="Opcional — ex.: (21) 98765-4321" />
+                        <span asp-validation-for="UsuarioInput.Telefone" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2">
+                        <a asp-page="Details" asp-route-id="@Model.UsuarioId" class="btn btn-outline-secondary">Cancelar</a>
+                        <button type="submit" class="btn btn-primary">Salvar Alterações</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+

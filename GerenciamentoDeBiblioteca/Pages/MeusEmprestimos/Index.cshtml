@@ -1,0 +1,89 @@
+@page
+@model GerenciamentoDeBiblioteca.Pages.MeusEmprestimos.IndexModel
+@{
+    ViewData["Title"] = "Meus Empréstimos";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+        <h2 class="mb-0">Meus Empréstimos</h2>
+        <small class="text-muted">Acompanhe os livros emprestados e sua situação atual</small>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-page="Atrasos" class="btn btn-outline-danger">Meus Atrasos e Multas</a>
+        <a asp-page="/Livros/Index" class="btn btn-outline-primary">Pesquisar Livros</a>
+    </div>
+</div>
+
+@if (Model.MeusEmprestimos.Count == 0)
+{
+    <div class="alert alert-info">
+        Não existem empréstimos associados ao seu cadastro.
+        <a asp-page="/Livros/Index" class="alert-link ms-1">Explorar catálogo de livros</a>.
+    </div>
+}
+else
+{
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Livro</th>
+                        <th>Data do empréstimo</th>
+                        <th>Data prevista</th>
+                        <th>Devolução</th>
+                        <th>Situação</th>
+                        <th class="text-center">Dias de atraso</th>
+                        <th>Multa</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.MeusEmprestimos)
+                    {
+                        var badgeClass = item.Status switch
+                        {
+                            StatusEmprestimo.Ativo => "bg-primary",
+                            StatusEmprestimo.Atrasado => "bg-danger",
+                            _ => "bg-success"
+                        };
+
+                        <tr>
+                            <td class="fw-semibold">
+                                <a asp-page="/Livros/Details" asp-route-id="@item.LivroId" class="text-decoration-none">
+                                    @item.LivroTitulo
+                                </a>
+                            </td>
+                            <td>@item.DataEmprestimo.ToString("dd/MM/yyyy")</td>
+                            <td>@item.DataPrevistaDevolucao.ToString("dd/MM/yyyy")</td>
+                            <td>@(item.DataDevolucao?.ToString("dd/MM/yyyy") ?? "—")</td>
+                            <td>
+                                <span class="badge @badgeClass">@item.Status.GetDisplayName()</span>
+                            </td>
+                            <td class="text-center">
+                                @(item.DiasAtraso > 0 ? $"{item.DiasAtraso} dia(s)" : "—")
+                            </td>
+                            <td>
+                                @if (item.ValorMulta > 0)
+                                {
+                                    <span>@item.ValorMulta.ToString("C")</span>
+                                    @if (item.StatusMulta.HasValue)
+                                    {
+                                        <span class="badge @(item.StatusMulta == StatusMulta.Paga ? "bg-success" : "bg-warning text-dark") ms-1">
+                                            @item.StatusMulta.Value.GetDisplayName()
+                                        </span>
+                                    }
+                                }
+                                else
+                                {
+                                    <span>—</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+

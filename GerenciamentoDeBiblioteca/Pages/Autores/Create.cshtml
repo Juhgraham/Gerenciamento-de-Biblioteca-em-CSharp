@@ -1,0 +1,42 @@
+@page
+@model GerenciamentoDeBiblioteca.Pages.Autores.CreateModel
+@{
+    ViewData["Title"] = "Novo Autor";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-7 col-lg-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white">
+                <h4 class="mb-0">Cadastrar Autor</h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="AutorInput.Nome" class="form-label"></label>
+                        <input asp-for="AutorInput.Nome" class="form-control" placeholder="Ex.: Machado de Assis" />
+                        <span asp-validation-for="AutorInput.Nome" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="AutorInput.Nacionalidade" class="form-label"></label>
+                        <input asp-for="AutorInput.Nacionalidade" class="form-control" placeholder="Ex.: Brasileira" />
+                        <span asp-validation-for="AutorInput.Nacionalidade" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2">
+                        <a asp-page="Index" class="btn btn-outline-secondary">Cancelar</a>
+                        <button type="submit" class="btn btn-primary">Cadastrar Autor</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+

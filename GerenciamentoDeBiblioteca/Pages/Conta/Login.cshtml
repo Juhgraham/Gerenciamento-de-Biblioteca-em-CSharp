@@ -1,0 +1,99 @@
+@page
+@model GerenciamentoDeBiblioteca.Pages.Conta.LoginModel
+@{
+    ViewData["Title"] = "Acessar Sistema";
+    var usuarioAtivo = Model.AbaAtiva != "bibliotecario";
+}
+
+<div class="row justify-content-center mt-4">
+    <div class="col-md-7 col-lg-5">
+        <div class="card shadow-sm border-0">
+            <div class="card-header login-header-pastel text-center py-3">
+                <h4 class="mb-0">Sistema de Gerenciamento de Biblioteca</h4>
+                <small class="opacity-75">Selecione seu perfil para acessar</small>
+            </div>
+            <div class="card-body p-4">
+                <ul class="nav nav-tabs nav-fill mb-4" id="loginTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link @(usuarioAtivo ? "active" : "")"
+                                id="usuario-tab"
+                                data-bs-toggle="tab"
+                                data-bs-target="#tab-usuario"
+                                type="button"
+                                role="tab">
+                            Usuário da Biblioteca
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link @(!usuarioAtivo ? "active" : "")"
+                                id="bibliotecario-tab"
+                                data-bs-toggle="tab"
+                                data-bs-target="#tab-bibliotecario"
+                                type="button"
+                                role="tab">
+                            Bibliotecário
+                        </button>
+                    </li>
+                </ul>
+
+                <div class="tab-content" id="loginTabsContent">
+                    <div class="tab-pane fade @(usuarioAtivo ? "show active" : "")" id="tab-usuario" role="tabpanel">
+                        <form method="post" asp-page-handler="Usuario" asp-route-returnUrl="@Model.ReturnUrl">
+                            @if (usuarioAtivo)
+                            {
+                                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+                            }
+
+                            <div class="mb-3">
+                                <label asp-for="LoginUsuario.NomeCompleto" class="form-label"></label>
+                                <input asp-for="LoginUsuario.NomeCompleto" class="form-control" placeholder="Ex.: Maria Silva" />
+                                <span asp-validation-for="LoginUsuario.NomeCompleto" class="text-danger small"></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="LoginUsuario.Cpf" class="form-label"></label>
+                                <input asp-for="LoginUsuario.Cpf" class="form-control" placeholder="Somente números ou 000.000.000-00" />
+                                <span asp-validation-for="LoginUsuario.Cpf" class="text-danger small"></span>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary w-100">Entrar como Usuário</button>
+                        </form>
+                    </div>
+
+                    <div class="tab-pane fade @(!usuarioAtivo ? "show active" : "")" id="tab-bibliotecario" role="tabpanel">
+                        <form method="post" asp-page-handler="Bibliotecario" asp-route-returnUrl="@Model.ReturnUrl">
+                            @if (!usuarioAtivo)
+                            {
+                                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+                            }
+
+                            <div class="mb-3">
+                                <label asp-for="LoginBibliotecario.NomeUsuario" class="form-label"></label>
+                                <input asp-for="LoginBibliotecario.NomeUsuario" class="form-control" placeholder="Ex.: admin" />
+                                <span asp-validation-for="LoginBibliotecario.NomeUsuario" class="text-danger small"></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="LoginBibliotecario.Senha" class="form-label"></label>
+                                <input asp-for="LoginBibliotecario.Senha" class="form-control" />
+                                <span asp-validation-for="LoginBibliotecario.Senha" class="text-danger small"></span>
+                            </div>
+
+                            <div class="form-check mb-3">
+                                <input asp-for="LoginBibliotecario.LembrarMe" class="form-check-input" />
+                                <label asp-for="LoginBibliotecario.LembrarMe" class="form-check-label"></label>
+                            </div>
+
+                            <button type="submit" class="btn btn-dark w-100">Entrar como Bibliotecário</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+

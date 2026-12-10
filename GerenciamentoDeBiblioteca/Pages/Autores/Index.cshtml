@@ -1,0 +1,52 @@
+@page
+@model GerenciamentoDeBiblioteca.Pages.Autores.IndexModel
+@{
+    ViewData["Title"] = "Autores";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2 class="mb-0">Autores</h2>
+        <small class="text-muted">Gerenciamento de autores cadastrados no acervo</small>
+    </div>
+    <a asp-page="Create" class="btn btn-primary">+ Novo Autor</a>
+</div>
+
+@if (Model.Autores.Count == 0)
+{
+    <div class="alert alert-info">Nenhum autor cadastrado até o momento.</div>
+}
+else
+{
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Nome</th>
+                        <th>Nacionalidade</th>
+                        <th class="text-center">Obras associadas</th>
+                        <th class="text-end">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var autor in Model.Autores)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@autor.Nome</td>
+                            <td>@(string.IsNullOrWhiteSpace(autor.Nacionalidade) ? "—" : autor.Nacionalidade)</td>
+                            <td class="text-center">
+                                <span class="badge bg-secondary">@autor.Livros.Count(l => l.Ativo)</span>
+                            </td>
+                            <td class="text-end">
+                                <a asp-page="Details" asp-route-id="@autor.AutorId" class="btn btn-sm btn-outline-primary">Detalhes</a>
+                                <a asp-page="Edit" asp-route-id="@autor.AutorId" class="btn btn-sm btn-outline-secondary">Editar</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+

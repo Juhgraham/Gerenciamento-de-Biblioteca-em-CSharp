@@ -1,0 +1,125 @@
+@page "{id:int}"
+@model GerenciamentoDeBiblioteca.Pages.Livros.DetailsModel
+@{
+    ViewData["Title"] = Model.Livro.Titulo;
+    var ehBibliotecario = User.IsInRole(Perfis.Bibliotecario);
+    var temCapa = !string.IsNullOrWhiteSpace(Model.Livro.CapaUrl);
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <a asp-page="Index" class="btn btn-outline-primary">&larr; Voltar ao catálogo</a>
+    @if (ehBibliotecario)
+    {
+        <div class="d-flex gap-2">
+            @if (Model.Livro.Ativo && Model.Livro.QuantidadeDisponivel > 0)
+            {
+                <a asp-page="/Emprestimos/Create" asp-route-livroId="@Model.Livro.LivroId" class="btn btn-success">Realizar Empréstimo</a>
+            }
+            <a asp-page="Edit" asp-route-id="@Model.Livro.LivroId" class="btn btn-outline-secondary">Editar</a>
+            @if (Model.Livro.Ativo)
+            {
+                <a asp-page="Delete" asp-route-id="@Model.Livro.LivroId" class="btn btn-outline-danger">Excluir</a>
+            }
+            else
+            {
+                <form method="post" asp-page-handler="Reativar" asp-route-id="@Model.Livro.LivroId">
+                    <button type="submit" class="btn btn-success">Reativar</button>
+                </form>
+            }
+        </div>
+    }
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+        <div class="row g-4">
+            <div class="col-md-4 col-lg-3 d-flex justify-content-center align-items-start">
+                @if (temCapa)
+                {
+                    <img src="@Model.Livro.CapaUrl"
+                         alt="Capa de @Model.Livro.Titulo"
+                         class="capa-livro-detalhe shadow-sm"
+                         onerror="this.classList.add('d-none');this.nextElementSibling.classList.remove('d-none');"
+                         onload="if(this.naturalWidth<=1){this.classList.add('d-none');this.nextElementSibling.classList.remove('d-none');}" />
+                    <div class="capa-placeholder capa-placeholder-detalhe d-none">
+                        <span class="fs-1 mb-2">📘</span>
+                        <span>Capa indisponível</span>
+                    </div>
+                }
+                else
+                {
+                    <div class="capa-placeholder capa-placeholder-detalhe">
+                        <span class="fs-1 mb-2">📘</span>
+                        <span>Sem capa</span>
+                    </div>
+                }
+            </div>
+
+            <div class="col-md-8 col-lg-9">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                    <h2 class="mb-0">@Model.Livro.Titulo</h2>
+                    @if (!Model.Livro.Ativo)
+                    {
+                        <span class="badge bg-secondary">Inativo</span>
+                    }
+                </div>
+
+                <p class="text-muted mb-3">
+                    <strong>Autor(es):</strong>
+                    @(Model.Livro.Autores.Count > 0 ? string.Join(", ", Model.Livro.Autores.Select(a => a.Nome)) : "Não informado")
+                </p>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-sm-6 col-lg-3">
+                        <div class="p-2 bg-light rounded">
+                            <div class="small text-muted">Categoria</div>
+                            <div class="fw-semibold">@(Model.Livro.Categoria?.Nome ?? "—")</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-lg-3">
+                        <div class="p-2 bg-light rounded">
+                            <div class="small text-muted">ISBN</div>
+                            <div class="fw-semibold">@(string.IsNullOrWhiteSpace(Model.Livro.Isbn) ? "—" : Model.Livro.Isbn)</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-lg-3">
+                        <div class="p-2 bg-light rounded">
+                            <div class="small text-muted">Ano de publicação</div>
+                            <div class="fw-semibold">@(Model.Livro.AnoPublicacao?.ToString() ?? "—")</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-lg-3">
+                        <div class="p-2 bg-light rounded">
+                            <div class="small text-muted">Disponibilidade</div>
+                            <div>
+                                @if (!Model.Livro.Ativo)
+                                {
+                                    <span class="badge bg-secondary">Inativo</span>
+                                }
+                                else if (Model.Livro.QuantidadeDisponivel > 0)
+                                {
+                                    <span class="badge bg-success">@Model.Livro.QuantidadeDisponivel de @Model.Livro.QuantidadeTotal disponíveis</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">Indisponível (0 de @Model.Livro.QuantidadeTotal)</span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <h5 class="border-bottom pb-2">Sinopse</h5>
+                @if (!string.IsNullOrWhiteSpace(Model.Livro.Sinopse))
+                {
+                    <p class="mb-0" style="white-space: pre-line;">@Model.Livro.Sinopse</p>
+                }
+                else
+                {
+                    <p class="text-muted fst-italic mb-0">Sinopse não cadastrada para este livro.</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+

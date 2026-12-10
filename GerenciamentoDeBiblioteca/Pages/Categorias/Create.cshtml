@@ -1,0 +1,42 @@
+@page
+@model GerenciamentoDeBiblioteca.Pages.Categorias.CreateModel
+@{
+    ViewData["Title"] = "Nova Categoria";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-7 col-lg-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white">
+                <h4 class="mb-0">Cadastrar Categoria</h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="CategoriaInput.Nome" class="form-label"></label>
+                        <input asp-for="CategoriaInput.Nome" class="form-control" placeholder="Ex.: Romance" />
+                        <span asp-validation-for="CategoriaInput.Nome" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="CategoriaInput.Descricao" class="form-label"></label>
+                        <textarea asp-for="CategoriaInput.Descricao" class="form-control" rows="3" placeholder="Descrição opcional da categoria"></textarea>
+                        <span asp-validation-for="CategoriaInput.Descricao" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2">
+                        <a asp-page="Index" class="btn btn-outline-secondary">Cancelar</a>
+                        <button type="submit" class="btn btn-primary">Cadastrar Categoria</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+

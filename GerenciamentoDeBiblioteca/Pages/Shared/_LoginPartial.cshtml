@@ -1,0 +1,33 @@
+﻿@using GerenciamentoDeBiblioteca.Data
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+
+<ul class="navbar-nav align-items-sm-center">
+@if (SignInManager.IsSignedIn(User))
+{
+    var usuarioAtual = await UserManager.GetUserAsync(User);
+    var nomeExibicao = usuarioAtual?.NomeCompleto ?? User.Identity?.Name ?? "Usuário";
+    var ehBibliotecario = User.IsInRole(Perfis.Bibliotecario);
+
+    <li class="nav-item me-2">
+        <span class="navbar-text">
+            @nomeExibicao
+            <span class="badge @(ehBibliotecario ? "bg-warning text-dark" : "bg-primary") ms-1">
+                @(ehBibliotecario ? "Bibliotecário" : "Leitor")
+            </span>
+        </span>
+    </li>
+    <li class="nav-item">
+        <form class="form-inline" asp-page="/Conta/Logout" method="post">
+            <button type="submit" class="btn btn-pastel-sair btn-sm">Sair</button>
+        </form>
+    </li>
+}
+else
+{
+    <li class="nav-item">
+        <a class="nav-link fw-medium" asp-page="/Conta/Login">Entrar</a>
+    </li>
+}
+</ul>

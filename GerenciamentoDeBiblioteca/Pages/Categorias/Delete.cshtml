@@ -1,0 +1,52 @@
+@page "{id:int}"
+@model GerenciamentoDeBiblioteca.Pages.Categorias.DeleteModel
+@{
+    ViewData["Title"] = "Excluir Categoria";
+    var totalLivros = Model.Categoria.Livros.Count;
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white">
+                <h4 class="mb-0 text-danger">Excluir Categoria</h4>
+            </div>
+            <div class="card-body">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+
+                <dl class="row mb-4">
+                    <dt class="col-sm-4">Nome</dt>
+                    <dd class="col-sm-8 fw-semibold">@Model.Categoria.Nome</dd>
+
+                    <dt class="col-sm-4">Descrição</dt>
+                    <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.Categoria.Descricao) ? "—" : Model.Categoria.Descricao)</dd>
+
+                    <dt class="col-sm-4">Livros associados</dt>
+                    <dd class="col-sm-8">@totalLivros</dd>
+                </dl>
+
+                @if (totalLivros > 0)
+                {
+                    <div class="alert alert-danger">
+                        Esta categoria possui <strong>@totalLivros livro(s) associado(s)</strong> (incluindo eventuais livros inativos) e não pode ser excluída.
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-warning">
+                        Tem certeza de que deseja excluir definitivamente a categoria <strong>@Model.Categoria.Nome</strong>?
+                    </div>
+                }
+
+                <form method="post" class="d-flex justify-content-end gap-2">
+                    <a asp-page="Index" class="btn btn-outline-secondary">Cancelar</a>
+                    @if (totalLivros == 0)
+                    {
+                        <button type="submit" class="btn btn-danger">Confirmar Exclusão</button>
+                    }
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+

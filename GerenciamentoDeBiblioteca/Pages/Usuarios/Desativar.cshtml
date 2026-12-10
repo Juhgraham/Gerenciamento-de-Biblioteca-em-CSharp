@@ -1,0 +1,57 @@
+@page "{id}"
+@model GerenciamentoDeBiblioteca.Pages.Usuarios.DesativarModel
+@{
+    ViewData["Title"] = "Desativar Usuário";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white">
+                <h4 class="mb-0 text-danger">Desativar Usuário</h4>
+            </div>
+            <div class="card-body">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+
+                <dl class="row mb-4">
+                    <dt class="col-sm-4">Nome completo</dt>
+                    <dd class="col-sm-8 fw-semibold">@Model.Usuario.NomeCompleto</dd>
+
+                    <dt class="col-sm-4">CPF</dt>
+                    <dd class="col-sm-8">@Model.Usuario.Cpf.FormatarCpf()</dd>
+
+                    <dt class="col-sm-4">Histórico total</dt>
+                    <dd class="col-sm-8">@Model.TotalEmprestimos empréstimo(s)</dd>
+                </dl>
+
+                @if (!Model.Usuario.Ativo)
+                {
+                    <div class="alert alert-secondary">
+                        Este usuário já se encontra desativado.
+                    </div>
+                }
+                else if (Model.EmprestimosAtivos > 0)
+                {
+                    <div class="alert alert-danger">
+                        Este usuário possui <strong>@Model.EmprestimosAtivos empréstimo(s) em aberto</strong> e não pode ser desativado antes da devolução.
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-warning">
+                        Ao confirmar, o usuário ficará impedido de acessar o sistema e realizar novos empréstimos, mas todo o seu histórico de empréstimos será preservado e ele poderá ser reativado a qualquer momento.
+                    </div>
+                }
+
+                <form method="post" class="d-flex justify-content-end gap-2">
+                    <a asp-page="Details" asp-route-id="@Model.Usuario.Id" class="btn btn-outline-secondary">Cancelar</a>
+                    @if (Model.Usuario.Ativo && Model.EmprestimosAtivos == 0)
+                    {
+                        <button type="submit" class="btn btn-danger">Confirmar Desativação</button>
+                    }
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+

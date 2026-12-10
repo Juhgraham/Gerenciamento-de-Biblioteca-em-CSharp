@@ -1,0 +1,79 @@
+@page
+@model GerenciamentoDeBiblioteca.Pages.Usuarios.IndexModel
+@{
+    ViewData["Title"] = "Usuários";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2 class="mb-0">Usuários da Biblioteca</h2>
+        <small class="text-muted">Gerenciamento de leitores cadastrados, status e histórico de empréstimos</small>
+    </div>
+    <a asp-page="Create" class="btn btn-primary">+ Novo Usuário</a>
+</div>
+
+@if (Model.Usuarios.Count == 0)
+{
+    <div class="alert alert-info">Nenhum usuário leitor cadastrado até o momento.</div>
+}
+else
+{
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Nome completo</th>
+                        <th>CPF</th>
+                        <th>E-mail</th>
+                        <th>Telefone</th>
+                        <th class="text-center">Empréstimos</th>
+                        <th class="text-center">Status</th>
+                        <th class="text-end">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var usuario in Model.Usuarios)
+                    {
+                        <tr class="@(!usuario.Ativo ? "table-secondary" : "")">
+                            <td class="fw-semibold">@usuario.NomeCompleto</td>
+                            <td>@usuario.Cpf.FormatarCpf()</td>
+                            <td>@(string.IsNullOrWhiteSpace(usuario.Email) ? "—" : usuario.Email)</td>
+                            <td>@(string.IsNullOrWhiteSpace(usuario.Telefone) ? "—" : usuario.Telefone)</td>
+                            <td class="text-center">
+                                <span class="badge bg-light text-dark border">
+                                    @usuario.EmprestimosAtivos ativo(s) / @usuario.TotalEmprestimos total
+                                </span>
+                            </td>
+                            <td class="text-center">
+                                @if (usuario.Ativo)
+                                {
+                                    <span class="badge bg-success">Ativo</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Inativo</span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <a asp-page="Details" asp-route-id="@usuario.Id" class="btn btn-sm btn-outline-primary">Detalhes</a>
+                                <a asp-page="Edit" asp-route-id="@usuario.Id" class="btn btn-sm btn-outline-secondary">Editar</a>
+                                @if (usuario.Ativo)
+                                {
+                                    <a asp-page="Desativar" asp-route-id="@usuario.Id" class="btn btn-sm btn-outline-danger">Desativar</a>
+                                }
+                                else
+                                {
+                                    <form method="post" asp-page-handler="Reativar" asp-route-id="@usuario.Id" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-outline-success">Reativar</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+

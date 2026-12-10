@@ -1,0 +1,61 @@
+@page
+@model GerenciamentoDeBiblioteca.Pages.Emprestimos.CreateModel
+@{
+    ViewData["Title"] = "Realizar Empréstimo";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white">
+                <h4 class="mb-0">Realizar Empréstimo</h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="EmprestimoInput.UsuarioId" class="form-label"></label>
+                        <select asp-for="EmprestimoInput.UsuarioId" asp-items="Model.UsuariosAtivos" class="form-select">
+                            <option value="">Selecione um usuário ativo...</option>
+                        </select>
+                        <span asp-validation-for="EmprestimoInput.UsuarioId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="EmprestimoInput.LivroId" class="form-label"></label>
+                        <select asp-for="EmprestimoInput.LivroId" asp-items="Model.LivrosDisponiveis" class="form-select">
+                            <option value="">Selecione um livro disponível...</option>
+                        </select>
+                        <span asp-validation-for="EmprestimoInput.LivroId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-sm-6">
+                            <label asp-for="EmprestimoInput.DataEmprestimo" class="form-label"></label>
+                            <input asp-for="EmprestimoInput.DataEmprestimo" asp-format="{0:yyyy-MM-dd}" type="date" class="form-control" />
+                            <span asp-validation-for="EmprestimoInput.DataEmprestimo" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <label asp-for="EmprestimoInput.DataPrevistaDevolucao" class="form-label"></label>
+                            <input asp-for="EmprestimoInput.DataPrevistaDevolucao" asp-format="{0:yyyy-MM-dd}" type="date" class="form-control" />
+                            <span asp-validation-for="EmprestimoInput.DataPrevistaDevolucao" class="text-danger small"></span>
+                            <div class="form-text">Prazo padrão sugerido: @Model.PrazoPadraoDias dias.</div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2">
+                        <a asp-page="Index" class="btn btn-outline-secondary">Cancelar</a>
+                        <button type="submit" class="btn btn-primary">Confirmar Empréstimo</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+

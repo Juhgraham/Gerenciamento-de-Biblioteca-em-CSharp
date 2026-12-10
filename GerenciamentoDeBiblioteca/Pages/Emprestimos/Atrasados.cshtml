@@ -1,0 +1,92 @@
+@page
+@model GerenciamentoDeBiblioteca.Pages.Emprestimos.AtrasadosModel
+@{
+    ViewData["Title"] = "Atrasos e Multas";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+        <h2 class="mb-0">Empréstimos Atrasados e Multas</h2>
+        <small class="text-muted">Taxa diária configurada: @Model.ValorMultaDiaria.ToString("C") por dia de atraso</small>
+    </div>
+    <div class="d-flex align-items-center gap-3">
+        <div class="bg-white border rounded px-3 py-2 shadow-sm">
+            <span class="text-muted small me-2">Total pendente:</span>
+            <strong class="text-danger">@Model.TotalMultasPendentes.ToString("C")</strong>
+        </div>
+        <a asp-page="Index" class="btn btn-outline-primary">Ver todos os empréstimos</a>
+    </div>
+</div>
+
+@if (Model.Emprestimos.Count == 0)
+{
+    <div class="alert alert-success">Não há empréstimos atrasados ou multas registradas no momento.</div>
+}
+else
+{
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Livro</th>
+                        <th>Usuário</th>
+                        <th>Prevista</th>
+                        <th>Devolução</th>
+                        <th>Situação</th>
+                        <th class="text-center">Dias de atraso</th>
+                        <th>Multa</th>
+                        <th class="text-end">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Emprestimos)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@item.LivroTitulo</td>
+                            <td>
+                                <div>@item.UsuarioNome</div>
+                                <small class="text-muted">@item.UsuarioCpf.FormatarCpf()</small>
+                            </td>
+                            <td>@item.DataPrevistaDevolucao.ToString("dd/MM/yyyy")</td>
+                            <td>@(item.DataDevolucao?.ToString("dd/MM/yyyy") ?? "Em aberto")</td>
+                            <td>
+                                <span class="badge @(item.Status == StatusEmprestimo.Atrasado ? "bg-danger" : "bg-success")">
+                                    @item.Status.GetDisplayName()
+                                </span>
+                            </td>
+                            <td class="text-center fw-semibold text-danger">@item.DiasAtraso dia(s)</td>
+                            <td>
+                                <span class="fw-semibold">@item.ValorMulta.ToString("C")</span>
+                                @if (item.StatusMulta.HasValue)
+                                {
+                                    <span class="badge @(item.StatusMulta == StatusMulta.Paga ? "bg-success" : "bg-warning text-dark") ms-1">
+                                        @item.StatusMulta.Value.GetDisplayName()
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning text-dark ms-1">Em aberto</span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <a asp-page="Details" asp-route-id="@item.EmprestimoId" class="btn btn-sm btn-outline-primary">Detalhes</a>
+                                @if (!item.DataDevolucao.HasValue)
+                                {
+                                    <a asp-page="Devolver" asp-route-id="@item.EmprestimoId" class="btn btn-sm btn-success">Devolver</a>
+                                }
+                                else if (item.MultaId.HasValue && item.StatusMulta == StatusMulta.Pendente)
+                                {
+                                    <form method="post" asp-page-handler="PagarMulta" asp-route-multaId="@item.MultaId" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-warning">Marcar Paga</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+

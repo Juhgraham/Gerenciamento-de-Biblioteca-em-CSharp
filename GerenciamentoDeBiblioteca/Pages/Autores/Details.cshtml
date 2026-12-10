@@ -1,0 +1,80 @@
+@page "{id:int}"
+@model GerenciamentoDeBiblioteca.Pages.Autores.DetailsModel
+@{
+    ViewData["Title"] = $"Autor - {Model.Autor.Nome}";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2 class="mb-0">@Model.Autor.Nome</h2>
+        <small class="text-muted">
+            Nacionalidade: @(string.IsNullOrWhiteSpace(Model.Autor.Nacionalidade) ? "Não informada" : Model.Autor.Nacionalidade)
+        </small>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-page="Edit" asp-route-id="@Model.Autor.AutorId" class="btn btn-outline-secondary">Editar</a>
+        <a asp-page="Index" class="btn btn-outline-primary">Voltar</a>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white fw-semibold">
+        Obras associadas (@Model.Autor.Livros.Count)
+    </div>
+    @if (Model.Autor.Livros.Count == 0)
+    {
+        <div class="card-body">
+            <p class="text-muted mb-0">Este autor ainda não possui obras associadas no acervo.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Título</th>
+                        <th>Categoria</th>
+                        <th>Ano</th>
+                        <th>Disponibilidade</th>
+                        <th class="text-end">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var livro in Model.Autor.Livros.OrderBy(l => l.Titulo))
+                    {
+                        <tr>
+                            <td class="fw-semibold">
+                                @livro.Titulo
+                                @if (!livro.Ativo)
+                                {
+                                    <span class="badge bg-secondary ms-1">Inativo</span>
+                                }
+                            </td>
+                            <td>@(livro.Categoria?.Nome ?? "—")</td>
+                            <td>@(livro.AnoPublicacao?.ToString() ?? "—")</td>
+                            <td>
+                                @if (!livro.Ativo)
+                                {
+                                    <span class="badge bg-secondary">Inativo</span>
+                                }
+                                else if (livro.QuantidadeDisponivel > 0)
+                                {
+                                    <span class="badge bg-success">@livro.QuantidadeDisponivel de @livro.QuantidadeTotal disponíveis</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">Indisponível (0 de @livro.QuantidadeTotal)</span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <a asp-page="/Livros/Details" asp-route-id="@livro.LivroId" class="btn btn-sm btn-outline-primary">Ver livro</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
